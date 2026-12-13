@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>app.volumemixer.VolumeMixer</string>
+    <key>CFBundleName</key>
+    <string>VolumeMixer</string>
+    <key>CFBundleDisplayName</key>
+    <string>应用音量</string>
+    <key>CFBundleExecutable</key>
+    <string>VolumeMixer</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.2</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>需要截取各个应用的声音，才能单独调节它们的音量。音频只在本机实时处理，不会被录制或上传。</string>
+</dict>
+</plist>
