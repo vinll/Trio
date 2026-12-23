@@ -9,5 +9,25 @@
          com.apple.security.network.client  (outgoing connections)
          com.apple.security.network.server  (incoming connections)
          so the system blocks all network access for this app. -->
+
+    <!-- Saving screenshots: ~/Downloads, plus folders the user picks. -->
+    <key>com.apple.security.files.downloads.read-write</key>
+    <true/>
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+    <key>com.apple.security.files.bookmarks.app-scope</key>
+    <true/>
+
+    <!-- System monitor: temperature/fan sensors and the chip's energy counters. -->
+    <key>com.apple.security.temporary-exception.iokit-user-client-class</key>
+    <array>
+        <string>AppleSMCClient</string>
+        <string>IOReportUserClient</string>
+    </array>
+    <!-- System monitor: read (only read) other processes' CPU, memory and disk usage. -->
+    <key>com.apple.security.temporary-exception.sbpl</key>
+    <array>
+        <string>(allow process-info-rusage)</string>
+    </array>
 </dict>
 </plist>

@@ -1,7 +1,6 @@
 import AppKit
 import Combine
 import CoreAudio
-import ServiceManagement
 
 final class AppEntry: ObservableObject, Identifiable {
     let id: String
@@ -32,21 +31,20 @@ final class Mixer: ObservableObject {
     static let maxVolume: Float = 1.5
 
     @Published private(set) var visibleEntries: [AppEntry] = []
-    @Published private(set) var outputDeviceName = ""
-    @Published private(set) var launchAtLogin = false
-    @Published private(set) var loginItemNote: String?
+    @Published private(set) var outputDevices: [OutputDevice] = []
+    @Published private(set) var outputDevice = AudioObjectID(kAudioObjectUnknown)
+    @Published private(set) var outputError: String?
     /// Measured height of the app list (UI layout only).
     @Published var listHeight: CGFloat = 0
     @Published var showAllApps = UserDefaults.standard.bool(forKey: "showAllApps") {
         didSet {
-            UserDefaults.standard.set(showAllApps, forKey: "showAllApps")
+            if tapsEnabled { UserDefaults.standard.set(showAllApps, forKey: "showAllApps") }
             publish()
         }
     }
 
     private var entries: [String: AppEntry] = [:]
     private var identityCache: [pid_t: AppIdentity] = [:]
-    private var outputDevice = AudioObjectID(kAudioObjectUnknown)
     private var outputUID: String?
     private var timer: Timer?
     private let ownPid = ProcessInfo.processInfo.processIdentifier
@@ -65,9 +63,10 @@ final class Mixer: ObservableObject {
     func start(listenForChanges: Bool = true) {
         let system = AudioObjectID(kAudioObjectSystemObject)
         CA.listen(system, kAudioHardwarePropertyDefaultOutputDevice) { [weak self] in self?.refreshOutputDevice() }
+        CA.listen(system, kAudioHardwarePropertyDevices) { [weak self] in self?.refreshDeviceList() }
         CA.listen(system, kAudioHardwarePropertyProcessObjectList) { [weak self] in self?.refresh() }
+        refreshDeviceList()
         refreshOutputDevice()
-        refreshLoginItemStatus()
         refresh()
         // Playing state per process isn't worth a listener per object; poll it.
         guard listenForChanges else { return }
@@ -82,27 +81,18 @@ final class Mixer: ObservableObject {
         }
     }
 
-    // MARK: - Launch at login
-
-    func refreshLoginItemStatus() {
-        let status = SMAppService.mainApp.status
-        launchAtLogin = status == .enabled || status == .requiresApproval
-        loginItemNote = status == .requiresApproval ? "需要在“系统设置 → 通用 → 登录项”中允许" : nil
-    }
-
-    func setLaunchAtLogin(_ enabled: Bool) {
-        do {
-            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            NSLog("VolumeMixer: login item change failed: \(error)")
-            loginItemNote = "设置失败：\(error.localizedDescription)"
-            launchAtLogin = SMAppService.mainApp.status == .enabled
-            return
-        }
-        refreshLoginItemStatus()
-    }
-
     // MARK: - User actions
+
+    /// Changes the output for the whole Mac, like the system's sound menu.
+    func selectOutput(_ device: AudioObjectID) {
+        guard device != outputDevice else { return }
+        do {
+            try CA.setDefaultOutputDevice(device)
+            outputError = nil
+        } catch {
+            outputError = "\(error)"
+        }
+    }
 
     func setVolume(_ entry: AppEntry, _ volume: Float) {
         entry.volume = max(0, min(Self.maxVolume, volume))
@@ -133,10 +123,15 @@ final class Mixer: ObservableObject {
 
     // MARK: - State sync
 
+    private func refreshDeviceList() {
+        let devices = CA.outputDevices
+        if devices != outputDevices { outputDevices = devices }
+    }
+
     private func refreshOutputDevice() {
         outputDevice = CA.defaultOutputDevice
         outputUID = CA.deviceUID(outputDevice)
-        outputDeviceName = CA.deviceName(outputDevice) ?? "未知设备"
+        outputError = nil
         for entry in entries.values { syncTap(entry) }
     }
 
@@ -210,7 +205,7 @@ final class Mixer: ObservableObject {
         } catch {
             entry.errorText = "\(error)"
             entry.failedSignature = signature
-            NSLog("VolumeMixer: tap for \(entry.name) failed: \(error)")
+            NSLog("Trio: tap for \(entry.name) failed: \(error)")
         }
     }
 

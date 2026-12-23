@@ -2,29 +2,40 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key>
-    <string>app.volumemixer.VolumeMixer</string>
-    <key>CFBundleName</key>
-    <string>VolumeMixer</string>
-    <key>CFBundleDisplayName</key>
-    <string>应用音量</string>
-    <key>CFBundleExecutable</key>
-    <string>VolumeMixer</string>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
-    <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>14.2</string>
-    <key>LSUIElement</key>
-    <true/>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>NSAudioCaptureUsageDescription</key>
-    <string>需要截取各个应用的声音，才能单独调节它们的音量。音频只在本机实时处理，不会被录制或上传。</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.volumemixer.VolumeMixer</string>
+	<key>CFBundleName</key>
+	<string>Trio</string>
+	<key>CFBundleDisplayName</key>
+	<string>Trio</string>
+	<key>CFBundleExecutable</key>
+	<string>Trio</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>4</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.2</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Trio needs the sound of other apps to change their volume one by one. It is processed live on this Mac, never recorded or uploaded.</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Trio needs to see the screen to take screenshots, find windows and recognize text. Everything stays on this Mac: the app has no network access.</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hans</string>
+	</array>
 </dict>
 </plist>

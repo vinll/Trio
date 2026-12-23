@@ -1,0 +1,2 @@
+"NSAudioCaptureUsageDescription" = "Trio 需要截取各个应用的声音，才能单独调节它们的音量。音频只在本机实时处理，不会被录制或上传。";
+"NSScreenCaptureUsageDescription" = "Trio 需要录屏权限才能截图、识别窗口区域和图中的文字。截图只在本机处理，应用没有任何联网权限。";

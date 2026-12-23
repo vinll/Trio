@@ -26,6 +26,8 @@ final class GainControl {
 ///                                                   (tap as input, output device as sub-device)
 ///                                                   └─ IOProc: out = in × gain
 final class ProcessTap {
+    static let uidPrefix = "app.volumemixer.aggregate."
+
     let objectIDs: Set<AudioObjectID>
     let deviceUID: String
 
@@ -54,15 +56,15 @@ final class ProcessTap {
         //    we are actually reading the tap, so if we stop or crash the app is audible again.
         let description = CATapDescription(stereoMixdownOfProcesses: Array(objectIDs))
         description.uuid = UUID()
-        description.name = "VolumeMixer · \(label)"
+        description.name = "Trio · \(label)"
         description.muteBehavior = .mutedWhenTapped
         description.isPrivate = true
-        try check(AudioHardwareCreateProcessTap(description, &tapID), "创建进程音频捕获")
+        try check(AudioHardwareCreateProcessTap(description, &tapID), L("创建进程音频捕获", "Capturing the app's audio"))
 
         // 2. Private aggregate device: output device + the tap as an input.
         let aggregate: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "VolumeMixer · \(label)",
-            kAudioAggregateDeviceUIDKey: "app.volumemixer.aggregate.\(UUID().uuidString)",
+            kAudioAggregateDeviceNameKey: "Trio · \(label)",
+            kAudioAggregateDeviceUIDKey: Self.uidPrefix + UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: deviceUID,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
@@ -77,7 +79,7 @@ final class ProcessTap {
                 ],
             ],
         ]
-        try check(AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &aggregateID), "创建聚合设备")
+        try check(AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &aggregateID), L("创建聚合设备", "Creating the audio device"))
 
         // If the output device itself has inputs (e.g. a headset mic), those streams come
         // first in the aggregate's input buffer list; the tap's buffers follow them.
@@ -93,9 +95,9 @@ final class ProcessTap {
             let target = gainPointer.pointee
             currentGain = ProcessTap.render(input: input, inputOffset: tapBufferOffset, output: output,
                                             from: currentGain, to: target)
-        }, "创建 IOProc")
+        }, L("创建 IOProc", "Preparing audio"))
 
-        try check(AudioDeviceStart(aggregateID, ioProcID), "启动音频")
+        try check(AudioDeviceStart(aggregateID, ioProcID), L("启动音频", "Starting audio"))
     }
 
     func stop() {

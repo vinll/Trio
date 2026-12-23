@@ -1,0 +1,2 @@
+"NSAudioCaptureUsageDescription" = "Trio needs the sound of other apps to change their volume one by one. It is processed live on this Mac, never recorded or uploaded.";
+"NSScreenCaptureUsageDescription" = "Trio needs to see the screen to take screenshots, find windows and recognize text. Everything stays on this Mac: the app has no network access.";

@@ -25,7 +25,7 @@ struct AppIdentity {
         }
 
         if let path = executablePath(target) ?? executablePath(pid) {
-            if let appURL = outermostAppBundle(in: path) {
+            if let appURL = appBundle(pid: target, executable: path) {
                 let bundle = Bundle(url: appURL)
                 let key = bundle?.bundleIdentifier ?? appURL.path
                 let running = NSRunningApplication(processIdentifier: target)
@@ -41,8 +41,22 @@ struct AppIdentity {
                                icon: NSWorkspace.shared.icon(forFile: path))
         }
 
-        return AppIdentity(key: "pid:\(pid)", name: "进程 \(pid)",
+        return AppIdentity(key: "pid:\(pid)", name: L("进程 \(pid)", "Process \(pid)"),
                            icon: NSImage(systemSymbolName: "app", accessibilityDescription: nil) ?? NSImage())
+    }
+
+    /// Path of the app bundle responsible for `pid`, or of the executable when there is none.
+    static func ownerPath(pid: pid_t) -> String? {
+        var target = pid
+        if let responsible = responsiblePid?(pid), responsible > 0 { target = responsible }
+        guard let path = executablePath(target) ?? executablePath(pid) else { return nil }
+        return appBundle(pid: target, executable: path)?.path ?? path
+    }
+
+    static func display(path: String) -> (name: String, icon: NSImage) {
+        var name = FileManager.default.displayName(atPath: path)
+        if name.hasSuffix(".app") { name.removeLast(4) }
+        return (name, NSWorkspace.shared.icon(forFile: path))
     }
 
     private static func executablePath(_ pid: pid_t) -> String? {
@@ -50,6 +64,13 @@ struct AppIdentity {
         let len = proc_pidpath(pid, &buffer, UInt32(buffer.count))
         guard len > 0 else { return nil }
         return String(cString: buffer)
+    }
+
+    /// Some apps (Chrome) run from a temporary clone whose path has no ".app" folder in it;
+    /// then ask the system which app the process was launched as.
+    private static func appBundle(pid: pid_t, executable: String) -> URL? {
+        outermostAppBundle(in: executable)
+            ?? NSRunningApplication(processIdentifier: pid)?.bundleURL.flatMap { outermostAppBundle(in: $0.path) }
     }
 
     private static func outermostAppBundle(in path: String) -> URL? {
