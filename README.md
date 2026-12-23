@@ -16,7 +16,7 @@ macOS 菜单栏小工具，需要 macOS 14.2 及以上，安装包适用于 Appl
 
 ### 方式一：下载安装包（推荐）
 
-1. 在 [Releases 页面](https://github.com/vinll/VolumeMixer/releases/latest) 下载 `Trio.zip`，解压后把 `Trio.app` 拖进“应用程序”文件夹。
+1. 在 [Releases 页面](https://github.com/vinll/Trio/releases/latest) 下载 `Trio.zip`，解压后把 `Trio.app` 拖进“应用程序”文件夹。
 2. 安装包没有经过 Apple 公证，第一次打开会被系统拦下。在终端运行下面这行，解除系统的“下载自网络”标记：
 
    ```bash
@@ -30,8 +30,8 @@ macOS 菜单栏小工具，需要 macOS 14.2 及以上，安装包适用于 Appl
 需要先装 Xcode 命令行工具（`xcode-select --install`）：
 
 ```bash
-git clone https://github.com/vinll/VolumeMixer.git
-cd VolumeMixer
+git clone https://github.com/vinll/Trio.git
+cd Trio
 ./build.sh
 ditto build/Trio.app /Applications/Trio.app
 open /Applications/Trio.app
